@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#185B43" />
   <meta name="description" content="Al Muttaqin Kids V5 — Full 3D WebGL Super Game Hub (Three.js). Open World 3D Kampung + Sepeda Lipat, Hero Arena 3D MOBA, Endless Runner 3D, Match-3 3D, Satisgame 3D Pop-It & ASMR, Peta Bangun Kampung 3D, Sortir 3D, dan Studio 28 Huruf Hijaiyah." />
-  <title>Al Muttaqin Kids V5.4 — Full 3D WebGL Super Hub</title>
+  <title>Al Muttaqin Kids V5.5 — Full 3D WebGL Super Hub</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" href="assets/icon-512.png" />
   <link rel="apple-touch-icon" href="assets/icon-512.png" />
@@ -732,7 +732,7 @@
       <button class="brand-btn" type="button" onclick="openView('hub')">
         <img class="brand-logo" src="assets/logo.png" alt="Logo Resmi Majelis Ta'lim Al Muttaqin" />
         <div>
-          <div class="brand-title">Al Muttaqin Kids <span style="color:var(--gold);">V5.4 FULL 3D</span></div>
+          <div class="brand-title">Al Muttaqin Kids <span style="color:var(--gold);">V5.5 FULL 3D</span></div>
           <div class="brand-sub">Majelis Ta'lim Al Muttaqin • WebGL Three.js Super Hub</div>
         </div>
       </button>
@@ -1166,7 +1166,7 @@
       <div class="piagam-frame">
         <img src="assets/logo.png" alt="Logo Resmi" style="width:86px;height:86px;object-fit:contain;margin:0 auto 6px;display:block;" />
         <div style="font-size:0.82rem; font-weight:900; color:var(--green); letter-spacing:1px; text-transform:uppercase;">
-          Majelis Ta'lim Al Muttaqin • Al Muttaqin Kids V5.4 Full 3D
+          Majelis Ta'lim Al Muttaqin • Al Muttaqin Kids V5.5 Full 3D
         </div>
         <h2 style="margin:4px 0 8px; color:var(--green-deep);">Piagam Bintang Kampung Al-Muttaqin</h2>
         <img src="assets/ui-piala.jpg" alt="Piala Juara" style="width:132px;height:132px;border-radius:24px;border:3.5px solid var(--gold);margin:8px auto;display:block;" />
@@ -1206,7 +1206,7 @@
   <div id="parentModal" class="modal-bg" onclick="if(event.target===this) closeModal('parentModal')">
     <div class="modal-box">
       <h3 style="margin:0 0 6px; color:var(--green);">Kontrol Orang Tua &amp; Guru</h3>
-      <p style="margin:0 0 10px; font-size:0.88rem; font-weight:700; color:var(--muted);">Jawab hitungan singkat untuk mereset seluruh progres V5.4 3D:</p>
+      <p style="margin:0 0 10px; font-size:0.88rem; font-weight:700; color:var(--muted);">Jawab hitungan singkat untuk mereset seluruh progres V5.5 3D:</p>
       <div style="background:var(--cream); padding:12px; border-radius:14px; text-align:center; margin-bottom:10px;">
         <div id="gateQ" style="font-size:1.25rem; font-weight:900; color:var(--green);">6 + 5 = ?</div>
         <input id="gateAns" class="name-input" type="number" inputmode="numeric" placeholder="Jawaban angka" onkeydown="if(event.key==='Enter') confirmReset()" />
@@ -1571,17 +1571,70 @@
           }
         }
       } else if (kind === 'water') {
-        ctx.fillStyle = '#42A1D4';
+        // 100% seamless vertical-tiling crystal river texture (exact 256px periodic waves & flow streaks)
+        const bg = ctx.createLinearGradient(0, 0, 256, 0);
+        bg.addColorStop(0, '#2C85B8');
+        bg.addColorStop(0.18, '#41A3D6');
+        bg.addColorStop(0.5, '#55BCEB');
+        bg.addColorStop(0.82, '#41A3D6');
+        bg.addColorStop(1, '#2C85B8');
+        ctx.fillStyle = bg;
         ctx.fillRect(0, 0, 256, 256);
-        for (let y = 8; y < 256; y += 22) {
-          ctx.strokeStyle = 'rgba(220, 245, 255, 0.42)';
-          ctx.lineWidth = 3;
+        // Longitudinal soft flow currents (wrapped cleanly modulo 256)
+        ctx.lineCap = 'round';
+        const streaks = [[48, 20, 68], [92, 110, 74], [134, 42, 82], [178, 160, 66], [212, 84, 58], [116, 210, 70]];
+        streaks.forEach(([sx, sy, len], idx) => {
+          ctx.strokeStyle = idx % 2 === 0 ? 'rgba(224, 247, 255, 0.34)' : 'rgba(255, 255, 255, 0.24)';
+          ctx.lineWidth = idx % 2 === 0 ? 5 : 3.5;
+          [0, -256, 256].forEach(offY => {
+            ctx.beginPath();
+            ctx.moveTo(sx, sy + offY);
+            ctx.lineTo(sx, sy + len + offY);
+            ctx.stroke();
+          });
+        });
+        // Smooth periodic horizontal ripples (8 exact rows of 32px -> zero seam!)
+        for (let r = 0; r < 8; r++) {
+          const baseY = r * 32 + 16;
+          ctx.strokeStyle = r % 2 === 0 ? 'rgba(235, 250, 255, 0.36)' : 'rgba(205, 240, 255, 0.24)';
+          ctx.lineWidth = 2.6;
           ctx.beginPath();
-          for (let x = 0; x <= 256; x += 16) {
-            const wy = y + Math.sin((x / 256) * Math.PI * 4 + y) * 3.5;
+          for (let x = 0; x <= 256; x += 4) {
+            const wy = baseY + Math.sin((x / 256) * Math.PI * 4 + r * 0.9) * 3.0;
             if (x === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
           }
           ctx.stroke();
+        }
+      } else if (kind === 'intersection') {
+        // Neat stone-bordered plaza square for road intersections (zero cobble clash!)
+        ctx.fillStyle = '#CFC1A3';
+        ctx.fillRect(0, 0, 256, 256);
+        ctx.fillStyle = '#E5DAC0';
+        ctx.fillRect(8, 8, 240, 240);
+        ctx.strokeStyle = '#C9B996';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(22, 22, 212, 212);
+        // Subtle Islamic 8-point medallion inlay in center of intersection
+        ctx.save();
+        ctx.translate(128, 128);
+        ctx.fillStyle = '#DDD0B0';
+        ctx.fillRect(-52, -52, 104, 104);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = '#D9CA9F';
+        ctx.fillRect(-52, -52, 104, 104);
+        ctx.fillStyle = '#E8DEC5';
+        ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      } else if (kind === 'wood') {
+        // Warm wooden bridge planks (seamless)
+        ctx.fillStyle = '#8F5E34';
+        ctx.fillRect(0, 0, 256, 256);
+        const planks = 8, pw = 256 / planks;
+        for (let i = 0; i < planks; i++) {
+          ctx.fillStyle = i % 2 === 0 ? '#A57143' : '#99663A';
+          ctx.fillRect(i * pw + 2, 0, pw - 4, 256);
+          ctx.fillStyle = 'rgba(72, 42, 18, 0.25)';
+          ctx.fillRect(i * pw, 0, 2, 256);
         }
       } else if (kind === 'shadow') {
         const grd = ctx.createRadialGradient(128, 128, 16, 128, 128, 120);
@@ -1595,6 +1648,9 @@
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
       tex.repeat.set(repX, repY);
+      if (active3D && active3D.renderer && active3D.renderer.capabilities) {
+        tex.anisotropy = Math.min(4, active3D.renderer.capabilities.getMaxAnisotropy());
+      }
       const useModernSRGB = (THREE.ColorManagement && 'legacyMode' in THREE.ColorManagement) || ('colorSpace' in tex && THREE.SRGBColorSpace);
       if ('colorSpace' in tex && THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
       else if (useModernSRGB && THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
@@ -1602,13 +1658,20 @@
       return tex;
     }
 
-    function makeGroundShadow(radius = 0.9) {
+    function makeGroundShadow(radius = 0.9, yOff = 0.03) {
       const m = new THREE.Mesh(
         new THREE.PlaneGeometry(radius * 2, radius * 2),
-        new THREE.MeshBasicMaterial({ map: makeProcTex('shadow', 1, 1), transparent: true, depthWrite: false })
+        new THREE.MeshBasicMaterial({
+          map: makeProcTex('shadow', 1, 1),
+          transparent: true,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -2,
+          polygonOffsetUnits: -2
+        })
       );
       m.rotation.x = -Math.PI / 2;
-      m.position.y = 0.09;
+      m.position.y = yOff;
       return m;
     }
 
@@ -2257,6 +2320,20 @@
 
     let ow = null;
 
+    function owGetGroundY(x, z) {
+      const inBridgeZ = (z >= -2.1 && z <= 4.1);
+      if (inBridgeZ) {
+        if (x >= -35.9 && x <= -28.1) return 0.30;
+        if (x >= -37.7 && x < -35.9) return 0.08 + ((x + 37.7) / 1.8) * 0.22;
+        if (x > -28.1 && x <= -26.3) return 0.30 - ((x + 28.1) / 1.8) * 0.22;
+      }
+      if (Math.hypot(x + 40, z - 1) <= 4.25) return 0.11;
+      const onRoadH = (z >= -2.6 && z <= 4.6 && ((x >= -40 && x <= -35.6) || (x >= -28.4 && x <= 35)));
+      const onRoadV = (z >= -27 && z <= 29 && ((x >= -13.2 && x <= -6.8) || (x >= 8.8 && x <= 15.2)));
+      if (onRoadH || onRoadV) return 0.08;
+      return 0.0;
+    }
+
     function owIsPosSafe(x, z) {
       if (x > -35.8 && x < -28.2 && (z < -1.5 || z > 3.5)) return false;
       for (let i = 0; i < OW_LANDMARKS.length; i++) {
@@ -2290,34 +2367,80 @@
       const grass = new THREE.Mesh(new THREE.PlaneGeometry(135, 96), mat(0xFFFFFF, 0.92, 0.02, { map: grassTex }));
       grass.rotation.x = -Math.PI / 2; grass.position.x = -6; grass.receiveShadow = true; scene.add(grass);
 
-      // Procedural cobblestone avenues (extended across wooden bridge into West Park!)
-      const cobbleH = makeProcTex('cobble', 14, 1.4);
-      const roadH = new THREE.Mesh(new THREE.BoxGeometry(92, 0.08, 7.2), mat(0xFFFFFF, 0.88, 0.02, { map: cobbleH }));
-      roadH.position.set(-4, 0.04, 1); roadH.receiveShadow = true; scene.add(roadH);
-      const cobbleV = makeProcTex('cobble', 1.3, 10);
+      // ZERO-OVERLAP Procedural Cobblestone Road Grid (Split cleanly at River & Both Intersections -> 0% Z-Fighting!)
+      const addRoadSeg = (w, d, cx, cz, repX, repY) => {
+        const seg = new THREE.Mesh(
+          new THREE.BoxGeometry(w, 0.08, d),
+          mat(0xFFFFFF, 0.88, 0.02, { map: makeProcTex('cobble', repX, repY) })
+        );
+        seg.position.set(cx, 0.04, cz);
+        seg.receiveShadow = true;
+        scene.add(seg);
+      };
+      // Horizontal avenue segments (z = 1, width = 7.2 -> z in [-2.6, +4.6], broken cleanly at river [-35.6..-28.4] & intersections [-13.2..-6.8], [8.8..15.2])
+      addRoadSeg(4.4, 7.2, -37.8, 1, 1.0, 1.5);   // West bank connector into West Plaza
+      addRoadSeg(15.2, 7.2, -20.8, 1, 3.0, 1.5);  // East bank to Intersection 1
+      addRoadSeg(15.6, 7.2, 1.0, 1, 3.0, 1.5);    // Intersection 1 to Intersection 2
+      addRoadSeg(19.8, 7.2, 25.1, 1, 4.0, 1.5);   // Intersection 2 to East end
+      // Vertical avenue segments (x = -10 & 12, width = 6.4, split cleanly North [-27..-2.6] & South [4.6..29])
       [-10, 12].forEach(rx => {
-        const rv = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.08, 56), mat(0xFFFFFF, 0.88, 0.02, { map: cobbleV }));
-        rv.position.set(rx, 0.04, 1); rv.receiveShadow = true; scene.add(rv);
+        addRoadSeg(6.4, 24.4, rx, -14.8, 1.3, 4.8);
+        addRoadSeg(6.4, 24.4, rx, 16.8, 1.3, 4.8);
+      });
+      // Dedicated Decorative Stone Medallion Tiles at Both Intersections (exact fit, zero overlap!)
+      const interMat = mat(0xFFFFFF, 0.86, 0.02, { map: makeProcTex('intersection', 1, 1) });
+      [-10, 12].forEach(ix => {
+        const sq = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.08, 7.2), interMat);
+        sq.position.set(ix, 0.04, 1); sq.receiveShadow = true; scene.add(sq);
       });
 
-      // Shimmering animated blue river on west + sturdy wooden bridge with railings
-      const waterTex = makeProcTex('water', 1.2, 12);
-      const river = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.06, 92), mat(0xFFFFFF, 0.16, 0.12, { map: waterTex }));
-      river.position.set(-32, 0.05, 0); scene.add(river);
-      const bridge = new THREE.Mesh(new THREE.BoxGeometry(9.4, 0.28, 6.2), mat(0x96673D, 0.82));
-      bridge.position.set(-32, 0.2, 1); bridge.castShadow = true; bridge.receiveShadow = true; scene.add(bridge);
+      // Seamless Flowing Blue River (Plane cleanly at y=0.035, NO road cutting through it!) + Stone Riverbanks
+      const waterTex = makeProcTex('water', 1, 14);
+      const river = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 96), mat(0xFFFFFF, 0.16, 0.14, { map: waterTex }));
+      river.rotation.x = -Math.PI / 2;
+      river.position.set(-32, 0.035, 0);
+      river.receiveShadow = true;
+      scene.add(river);
+      // Stone embankment curbs framing the river cleanly on both sides
+      const curbMat = mat(0xB8AD95, 0.86);
+      [-35.55, -28.45].forEach(bx => {
+        const bankN = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 45.7), curbMat);
+        bankN.position.set(bx, 0.08, -25.15); bankN.receiveShadow = true; scene.add(bankN);
+        const bankS = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 43.7), curbMat);
+        bankS.position.set(bx, 0.08, 26.15); bankS.receiveShadow = true; scene.add(bankS);
+      });
+
+      // Elevated Wooden Plank Bridge (y top = 0.30) + Smooth Sloped Approach Ramps + Water Piers + Railings
+      const bridgeDeck = new THREE.Mesh(
+        new THREE.BoxGeometry(7.8, 0.18, 6.2),
+        mat(0xFFFFFF, 0.82, 0.02, { map: makeProcTex('wood', 3, 1) })
+      );
+      bridgeDeck.position.set(-32, 0.21, 1); bridgeDeck.castShadow = true; bridgeDeck.receiveShadow = true; scene.add(bridgeDeck);
+      const rampMat = mat(0x9C6B3F, 0.84);
+      const rampW = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.14, 6.16), rampMat);
+      rampW.position.set(-36.78, 0.125, 1); rampW.rotation.z = 0.12; rampW.receiveShadow = true; scene.add(rampW);
+      const rampE = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.14, 6.16), rampMat);
+      rampE.position.set(-27.22, 0.125, 1); rampE.rotation.z = -0.12; rampE.receiveShadow = true; scene.add(rampE);
+      // Support piers beneath the bridge standing cleanly in the river
+      const pierMat = mat(0x5E3A1D, 0.88);
+      [-34.2, -29.8].forEach(px => {
+        [-1.6, 3.6].forEach(pz => {
+          const pier = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.24, 8), pierMat);
+          pier.position.set(px, 0.12, pz); scene.add(pier);
+        });
+      });
       [-2.0, 4.0].forEach(rz => {
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(9.4, 0.22, 0.22), mat(0x7C512B, 0.82));
-        rail.position.set(-32, 1.05, rz); rail.castShadow = true; scene.add(rail);
-        [-36, -33.3, -30.7, -28].forEach(px => {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.2, 0.22), mat(0x7C512B, 0.82));
+        rail.position.set(-32, 1.15, rz); rail.castShadow = true; scene.add(rail);
+        [-35.8, -33.3, -30.7, -28.2].forEach(px => {
           const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.0, 8), mat(0x6E4523, 0.85));
-          post.position.set(px, 0.65, rz); post.castShadow = true; scene.add(post);
+          post.position.set(px, 0.72, rz); post.castShadow = true; scene.add(post);
         });
       });
 
-      // West Riverside Park stone plaza
-      const westPlaza = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.4, 0.12, 16), mat(0xDFD2B5, 0.88));
-      westPlaza.position.set(-40, 0.06, 1); westPlaza.receiveShadow = true; scene.add(westPlaza);
+      // West Riverside Park stone plaza (y top = 0.11, cleanly above road y = 0.08 -> zero Z-fighting!)
+      const westPlaza = new THREE.Mesh(new THREE.CylinderGeometry(4.1, 4.3, 0.11, 20), mat(0xDFD2B5, 0.88));
+      westPlaza.position.set(-40, 0.055, 1); westPlaza.receiveShadow = true; scene.add(westPlaza);
       const westLbl = makeLabelSprite('Taman Tepi Sungai', 'rgba(24,91,67,0.9)', '#FFFDF7', '#F2C94C');
       westLbl.position.set(-40, 4.4, 1); scene.add(westLbl);
 
@@ -2373,7 +2496,7 @@
       const bike3D = makeBike3D();
       bike3D.visible = false;
       playerG.add(makeGroundShadow(0.92), bike3D, alqosam3D);
-      playerG.position.set(2, 0, 1);
+      playerG.position.set(2, owGetGroundY(2, 1), 1);
       scene.add(playerG);
 
       // 3D Waypoint Pointer Arrow above Al Qosam
@@ -2442,7 +2565,7 @@
         last = now;
         const t = now * 0.001;
 
-        if (ow.waterTex) ow.waterTex.offset.y -= dt * 0.35;
+        if (ow.waterTex) ow.waterTex.offset.y = (ow.waterTex.offset.y - dt * 0.42 + 1) % 1;
         if (ow.dlgCooldown > 0) ow.dlgCooldown -= dt;
 
         // Movement relative to camera orbit (WASD + D-Pad + Virtual Analog Joystick!)
@@ -2493,7 +2616,7 @@
 
           ow.playerG.position.x = nx;
           ow.playerG.position.z = nz;
-          ow.playerG.position.y = (nx > -36.4 && nx < -27.6 && nz >= -1.8 && nz <= 3.8) ? 0.24 : 0;
+          ow.playerG.position.y = owGetGroundY(nx, nz);
 
           const targetYaw = Math.atan2(wx, wz);
           let diff = targetYaw - ow.yaw;
@@ -2724,7 +2847,7 @@
 
       // Center golden Rub el Hizb rune on lane floor
       const midRune = makeRubElHizb3D(3.8, 0xD4A85A);
-      midRune.position.set(0, 0.1, 0); scene.add(midRune);
+      midRune.position.set(0, 0.125, 0); scene.add(midRune);
 
       // Decorative flanking trees
       [-14, -6, 2, 10, 16].forEach(tx => {
@@ -2773,7 +2896,7 @@
       // Playable 3D Hero
       const hDef = MOBA_HEROES[mobaHeroIdx];
       const heroMesh = makeChar3D(hDef.id);
-      heroMesh.position.set(-9, 0, 0);
+      heroMesh.position.set(-9, 0.16, 0);
       heroMesh.rotation.y = Math.PI / 2;
       const heroRing = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.12, 24), new THREE.MeshBasicMaterial({ color: hDef.ring, side: THREE.DoubleSide }));
       heroRing.rotation.x = -Math.PI / 2; heroRing.position.y = 0.2;
@@ -3091,13 +3214,13 @@
       // 3D Running Al Qosam facing forward (-Z) + Ground Jump Shadow Disc
       const player = makeChar3D('alqosam');
       player.rotation.y = Math.PI;
-      player.position.set(0, 0, 1.5);
+      player.position.set(0, 0.14, 1.5);
       const magRing = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.09, 8, 22), mat(0x38BDF8, 0.2, 0.7));
       magRing.rotation.x = Math.PI / 2; magRing.position.y = 1.1; magRing.visible = false;
       player.add(magRing);
       scene.add(player);
       const runShadow = makeGroundShadow(0.95);
-      runShadow.position.set(0, 0.16, 1.5);
+      runShadow.position.set(0, 0.175, 1.5);
       scene.add(runShadow);
 
       // Touch swipe on 3D canvas only (does not interfere with HUD / Full Screen buttons!)
@@ -3161,7 +3284,7 @@
             run3D.jumpV -= 36 * dt;
             if (run3D.jumpY <= 0) { run3D.jumpY = 0; run3D.jumpV = 0; }
           }
-          run3D.player.position.y = run3D.jumpY;
+          run3D.player.position.y = 0.14 + run3D.jumpY;
           runShadow.position.x = run3D.player.position.x;
           runShadow.scale.setScalar(Math.max(0.45, 1 - run3D.jumpY * 0.14));
           run3D.walkP += dt * (run3D.speed * 0.55);

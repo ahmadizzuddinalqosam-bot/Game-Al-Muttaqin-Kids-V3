@@ -1,5 +1,5 @@
-// Al Muttaqin Kids V5.4 — Smart Offline PWA Service Worker
-const CACHE_NAME = 'al-muttaqin-kids-v5.4-cache';
+// Al Muttaqin Kids V5.5 — Smart Offline PWA Service Worker
+const CACHE_NAME = 'al-muttaqin-kids-v5.5-cache';
 const PRECACHE_URLS = [
   "./",
   "./index.html",

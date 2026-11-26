@@ -1,17 +1,9 @@
-# Al Muttaqin Kids V5.4 — Full 3D WebGL Super Game Hub (Full Screen & Deep-Audit Edition)
+# Al Muttaqin Kids V5.5 — Full 3D WebGL Super Game Hub (Zero Z-Fighting & Seamless River Edition)
 
-Edisi V5.4 menambahkan **Fitur Layar Penuh (Full Screen)** di seluruh viewport 3D dan topbar (lengkap dengan dukungan iPhone/iPad Safari & tombol aksi mengambang di dalam layar penuh), serta menambal 14 temuan audit rinci di seluruh mesin game.
+Perbaikan presisi geometri 3D pada Open World Kampung 3D untuk menghilangkan 100% efek patah-patah (*Z-fighting* dan sambungan tekstur) di titik perempatan jalan serta aliran sungai di bawah jembatan kayu.
 
-## Fitur Baru & Perbaikan Rinci V5.4
-1. **Mode Layar Penuh (Full Screen) Universal**: Tersedia di Topbar dan di seluruh 6 viewport 3D (pintasan keyboard `F`, keluar `Esc`), mendukung Native Fullscreen API (Desktop/Android) sekaligus *fallback* CSS Full Screen untuk iOS/iPadOS Safari. Dilengkapi `ResizeObserver` otomatis dan kontrol aksi mengambang + kartu hasil di dalam layar penuh.
-2. **Match-3 3D Diperbaiki Total**:
-   - Memperbaiki animasi *scale-pop* 3D sebelum ubin pecah (sebelumnya tertimpa loop tiap frame).
-   - Mengunci papan saat stage selesai agar tidak bisa di-spam poin.
-   - Menambahkan **Double Rainbow Clear-All** (tukar 2 Medali Pelangi langsung membersihkan seluruh papan 7×7) dan **Auto-Shuffle** otomatis tanpa mereset skor/langkah saat papan buntu.
-3. **Anti-Leak GPU Runtime di MOBA 3D & Runner 3D**: Seluruh peluru, ledakan, musuh, dan rintangan kini memakai geometri bersama (*shared buffers*) dan dibuang bersih via `disposeObject3D()`.
-4. **Runner 3D Lebih Presisi**: Penambahan bayangan tanah dinamis yang mengecil saat melompat agar tinggi lompatan terbaca jelas, serta proteksi swipe agar tidak bentrok dengan tombol HUD.
-5. **Open World 3D & Auto-Pause**: Timer respawn koin dikunci ke sesi aktif (anti-tabrakan jika keluar-masuk cepat), tombol `Esc` menutup dialog misi, dan MOBA/Runner otomatis terjeda saat jendela/tab kehilangan fokus.
-6. **Studio Hijaiyah Anti-Farming**: Tombol pilihan pada Mini-Kuis langsung terkunci setelah jawaban benar terpilih agar skor & Biji tetap adil.
-7. **Satisgame Gosok Kilap Lebih Ringan di HP**: Pemindaian piksel dibatasi tiap 150 ms untuk mencegah lag pada layar sentuh ber-refresh rate tinggi.
-8. **Lobby Hub Lengkap (8 Kartu Seimbang)**: Memperbaiki metrik kartu Bangun Kampung 3D (`X / 18`) dan menampilkan langsung kartu **Sortir 3D** serta **Studio Hijaiyah** di Lobby utama.
-9. **Service Worker Pintar (`sw.js`)**: Strategi *Network-First* untuk `index.html` agar pembaruan GitHub Pages langsung terlihat tanpa perlu hapus cache, dan *Cache-First* untuk seluruh aset & Three.js agar tetap jalan offline.
+## Perbaikan Utama V5.5
+1. **Perempatan Jalan 0% Tumpang Tindih (Zero Z-Fighting)**: Jalan konblok horizontal dan vertikal kini dipecah rapi menjadi segmen-segmen terpisah tanpa saling menumpuk, dipertemukan pada **ubin pelataran perempatan batu bermotif bintang 8 sudut** sehingga mulus dari segala sudut kamera.
+2. **Sungai & Jembatan Kayu Bebas Clipping**: Jalan konblok diputus tepat di tanggul batu tepi sungai (`x = -35.6` dan `-28.4`) sehingga tidak lagi menembus badan sungai. Permukaan air berada rapi di bawah jembatan kayu yang kini dilengkapi tekstur papan kayu, tiang penyangga di air, dan **2 tanjakan landai (*bridge ramps*)** agar Al Qosam & Sepeda Lipat 3D melaju naik-turun secara mulus.
+3. **Aliran Air Sungai 100% Seamless**: Tekstur arus air di `makeProcTex('water')` ditulis ulang dengan pembagi presisi (`8 × 32 px = 256 px`), gradasi kedalaman tepi sungai, dan garis arus membujur yang tersambung mulus tanpa patahan sambungan (*tile seam*) saat mengalir.
+4. **Kalibrasi Elevasi Kaki & Bayangan**: Kaki karakter dan bayangan tanah (`polygonOffset`) di Open World 3D, MOBA 3D, dan Lari Pagi 3D dikalibrasi mengikuti tinggi permukaan jalan/jembatan agar tidak pernah tenggelam atau berkedip.
