@@ -1,0 +1,17 @@
+{
+  "name": "Al Muttaqin Kids V5.4 — Full 3D WebGL Super Hub",
+  "short_name": "Al Muttaqin 3D",
+  "description": "8 Modul Game Edukatif 3D WebGL Three.js True-Color, Full Screen & Offline PWA resmi Majelis Ta'lim Al Muttaqin (V5.4)",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F7F3E7",
+  "theme_color": "#185B43",
+  "icons": [
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
